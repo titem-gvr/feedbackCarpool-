@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carpool · Санал хүсэлт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#DCEBFA; --ink:#0F2A52; --blue:#1F5FBF; --gold:#F5B21B; --line:#B9CFEA; --white:#fff; --err:#B3261E;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+    background:var(--sky); color:var(--ink); font-family:'Onest',system-ui,sans-serif; font-size:16px; line-height:1.5;
+  }
+  main{width:100%; max-width:440px}
+  h1{font-family:'Unbounded','Onest',sans-serif; font-weight:600; font-size:clamp(26px,7vw,34px); line-height:1.15; margin:0 0 8px}
+  h1{display:flex; align-items:center; justify-content:center; gap:12px; text-align:center}
+  .em{font-size:.9em}
+  .sub{font-family:'Unbounded','Onest',sans-serif; font-weight:600; font-size:18px; margin:0 0 8px; text-align:center; color:var(--blue)}
+  .lead{margin:0 0 28px; color:#35517d; text-align:center}
+  .card{background:var(--white); border-radius:20px; padding:28px 24px; box-shadow:0 1px 0 var(--line)}
+  label,.legend{display:block; font-weight:600; margin:0 0 8px}
+  .field{margin-bottom:22px}
+  input[type=text],textarea{
+    width:100%; font:inherit; color:var(--ink); background:#F5F9FE; border:1.5px solid var(--line);
+    border-radius:12px; padding:12px 14px;
+  }
+  textarea{min-height:120px; resize:vertical}
+  input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+
+  /* Одны үнэлгээ — хуудасны гол элемент */
+  .stars{display:flex; gap:6px}
+  .star{
+    appearance:none; border:0; background:none; padding:2px; cursor:pointer; line-height:0;
+    transition:transform .12s ease;
+  }
+  .star:active{transform:scale(.88)}
+  .star svg{width:48px; height:48px; display:block}
+  .star path{fill:#E4EDF8; stroke:var(--line); stroke-width:1.2; stroke-linejoin:round; transition:fill .15s}
+  .star.on path{fill:var(--gold); stroke:#D99A0B}
+  .rating-text{min-height:24px; margin:8px 0 0; color:var(--blue); font-weight:500}
+
+  .send{
+    width:100%; font:inherit; font-weight:600; color:#fff; background:var(--blue);
+    border:0; border-radius:12px; padding:14px; cursor:pointer;
+  }
+  .send:hover{background:#184E9E}
+  .send:disabled{opacity:.6; cursor:default}
+  .msg{margin:14px 0 0; min-height:22px; font-weight:500}
+  .msg.err{color:var(--err)}
+
+  .done{text-align:center; padding:12px 0}
+  .done h2{font-family:'Unbounded','Onest',sans-serif; font-size:22px; margin:12px 0 6px}
+  .done p{margin:0; color:#35517d}
+  .hidden{display:none}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1><span class="em" aria-hidden="true">🚕</span> Carpool <span class="em" aria-hidden="true">🚗</span></h1>
+  <h2 class="sub">Санал хүсэлт</h2>
+  <p class="lead">Бидний бүтээгдэхүүнтэй танилцсанд баярлалаа, та санал хүсэлтээ илгээнэ үү :)</p>
+
+  <div class="card">
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="name">Нэр</label>
+        <input type="text" id="name" name="name" autocomplete="name" maxlength="80" placeholder="Таны нэр">
+      </div>
+
+      <div class="field">
+        <span class="legend" id="ratingLabel">Үнэлгээ</span>
+        <div class="stars" role="radiogroup" aria-labelledby="ratingLabel" id="stars"></div>
+        <p class="rating-text" id="ratingText" aria-live="polite"></p>
+      </div>
+
+      <div class="field">
+        <label for="comment">Сэтгэгдэл</label>
+        <textarea id="comment" name="comment" maxlength="1000" placeholder="Юу таалагдсан, юуг сайжруулах вэ?"></textarea>
+      </div>
+
+      <button class="send" id="send" type="submit">Илгээх</button>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+
+    <div class="done hidden" id="done">
+      <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#F5B21B"/><path d="M16 29l8 8 16-17" fill="none" stroke="#0F2A52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h2>Баярлалаа!</h2>
+      <p>Таны саналыг хүлээн авлаа баярлалаа :) </p>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ↓ Google Apps Script-ийн "Web app" URL-ээ энд буулгана
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz6Uit__534SvwQ9EVPEc1sHUVACjnoXvvHhRbZMzbb65WHen6h7lmw8vZaHkvCkBJ-/exec";
+
+  const labels = ["Маш муу", "Муу", "Дунд", "Сайн", "Маш сайн"];
+  const starPath = "M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z";
+  const starsEl = document.getElementById("stars");
+  const ratingText = document.getElementById("ratingText");
+  let rating = 0;
+
+  for (let i = 1; i <= 5; i++) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "star";
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", "false");
+    b.setAttribute("aria-label", i + " од — " + labels[i - 1]);
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + starPath + '"/></svg>';
+    b.addEventListener("click", () => setRating(i));
+    starsEl.appendChild(b);
+  }
+
+  function paint(n) {
+    [...starsEl.children].forEach((s, idx) => s.classList.toggle("on", idx < n));
+  }
+  function setRating(n) {
+    rating = n;
+    paint(n);
+    [...starsEl.children].forEach((s, idx) => s.setAttribute("aria-checked", String(idx + 1 === n)));
+    ratingText.textContent = n + " од — " + labels[n - 1];
+  }
+  starsEl.addEventListener("mouseover", e => {
+    const i = [...starsEl.children].indexOf(e.target.closest(".star"));
+    if (i >= 0) paint(i + 1);
+  });
+  starsEl.addEventListener("mouseleave", () => paint(rating));
+
+  const form = document.getElementById("form");
+  const msg = document.getElementById("msg");
+  const send = document.getElementById("send");
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    msg.className = "msg";
+    msg.textContent = "";
+    const name = form.name.value.trim();
+    const comment = form.comment.value.trim();
+
+    if (!name) { fail("Нэрээ бичнэ үү."); form.name.focus(); return; }
+    if (!rating) { fail("1-5 оноор үнэлгээгээ сонгоно уу."); return; }
+    if (!comment) { fail("Сэтгэгдлээ бичнэ үү."); form.comment.focus(); return; }
+
+    send.disabled = true;
+    send.textContent = "Илгээж байна...";
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ name, rating, comment })
+      });
+      form.classList.add("hidden");
+      document.getElementById("done").classList.remove("hidden");
+    } catch (err) {
+      fail("Илгээж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.");
+      send.disabled = false;
+      send.textContent = "Илгээх";
+    }
+  });
+
+  function fail(t) { msg.className = "msg err"; msg.textContent = t; }
+</script>
+</body>
+</html>
